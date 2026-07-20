@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eco-Guardianes de Numeria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #241C2C;
+    --ink-deep: #171220;
+    --sand: #C98F4B;
+    --life: #4CAF7D;
+    --parchment: #F4EFE6;
+    --panel: rgba(244,239,230,0.06);
+    --panel-border: rgba(244,239,230,0.16);
+
+    --geo: #8FBB6E;
+    --aura: #B8C4E8;
+    --pyro: #FF7A45;
+    --hydro: #3FB6C6;
+    --accent: var(--geo);
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+  *{ box-sizing: border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0; min-height:100vh;
+    background: radial-gradient(ellipse at 50% -10%, #3a2e42 0%, var(--ink) 55%, var(--ink-deep) 100%);
+    color: var(--parchment);
+    font-family: 'Quicksand', sans-serif;
+    overflow-x:hidden;
+  }
+  .wrap{
+    max-width: 720px; margin:0 auto;
+    padding: 26px 18px 50px;
+    display:flex; flex-direction:column; align-items:center;
+    min-height:100vh;
+  }
+  h1.title{
+    font-family:'Cinzel', serif; font-weight:700;
+    font-size: clamp(24px, 6vw, 36px);
+    text-align:center; margin: 4px 0 2px; letter-spacing: .5px;
+    background: linear-gradient(90deg, var(--sand), var(--life));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  h1.title svg{ width:32px; height:32px; flex-shrink:0; }
+  .subtitle{ text-align:center; color: rgba(244,239,230,.72); font-weight:600; margin-bottom:20px; font-size:14.5px; max-width:520px; line-height:1.5;}
+
+  .hidden{ display:none !important; }
+  .card{
+    width:100%;
+    background: var(--panel); border:1px solid var(--panel-border);
+    border-radius: 20px; padding: 22px; backdrop-filter: blur(6px);
+  }
+
+  /* ---- Icon system ---- */
+  .g-icon{ width:40px; height:40px; }
+  .g-icon-lg{ width:64px; height:64px; }
+  .g-icon-xl{ width:88px; height:88px; }
+
+  /* ---- Planet orb (signature element): crossfading desert/jungle scene ---- */
+  .orb-wrap{ display:flex; flex-direction:column; align-items:center; margin: 6px 0 20px; }
+  .orb{
+    width: 108px; height:108px; border-radius:50%;
+    border: 3px solid rgba(244,239,230,.25);
+    position: relative; overflow:hidden;
+    box-shadow: 0 10px 26px rgba(0,0,0,.35);
+  }
+  .orb svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .orb .scene-jungle-svg{ opacity:0; transition: opacity .6s ease; }
+  .orb-label{ margin-top:8px; font-weight:700; font-size:13px; color: rgba(244,239,230,.8); text-align:center; }
+
+  /* ---- Intro ---- */
+  .story{ font-size:15px; line-height:1.7; color: rgba(244,239,230,.9); }
+  .story strong{ color: var(--life); }
+  .cta-btn{
+    margin-top:20px; width:100%; padding:15px; border:none; border-radius:16px; cursor:pointer;
+    font-family:'Cinzel', serif; font-weight:700; font-size:17px; color:#1c1420;
+    background: linear-gradient(90deg, var(--life), var(--hydro));
+    box-shadow: 0 10px 24px rgba(76,175,125,.25);
+    transition: transform .15s ease;
+  }
+  .cta-btn:hover, .cta-btn:focus-visible{ transform: translateY(-2px); outline:none; }
+  .cta-btn:disabled{ opacity:.4; cursor:not-allowed; transform:none; }
+
+  /* ---- Name input ---- */
+  .name-field{ margin-top:18px; }
+  .name-field label{ display:block; font-weight:700; font-size:13.5px; color: var(--sand); margin-bottom:6px; }
+  .name-field input{
+    width:100%; padding:13px 14px; border-radius:14px;
+    border:2px solid var(--panel-border); background: rgba(244,239,230,.06);
+    color: var(--parchment); font-family:'Quicksand',sans-serif; font-weight:700; font-size:15px;
+  }
+  .name-field input:focus{ outline:none; border-color: var(--life); }
+  .name-field .hint{ font-size:11.5px; color: rgba(244,239,230,.5); margin-top:5px; font-weight:600; }
+
+  /* ---- Leaderboard ---- */
+  .leaderboard{ margin-top: 22px; text-align:left; }
+  .leaderboard-title{
+    font-family:'Cinzel', serif; font-weight:700; font-size:16px; color: var(--sand);
+    text-align:center; margin-bottom:12px;
+  }
+  .lb-row{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 12px; border-radius:12px; margin-bottom:7px;
+    background: rgba(244,239,230,.04); border:1px solid var(--panel-border);
+    font-size:13.5px; font-weight:700;
+  }
+  .lb-row.me{ border-color: var(--life); background: rgba(76,175,125,.12); }
+  .lb-rank{ width:22px; text-align:center; color: var(--sand); font-family:'Cinzel',serif; }
+  .lb-icon{ width:26px; height:26px; flex-shrink:0; }
+  .lb-name{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb-score{ color: var(--life); font-family:'Cinzel',serif; }
+  .lb-empty{ text-align:center; font-size:13px; color: rgba(244,239,230,.5); font-weight:600; }
+
+  /* ---- Guardian selection ---- */
+  .section-label{
+    font-family:'Cinzel', serif; font-weight:600; font-size:14px; color: var(--sand);
+    margin: 16px 0 8px; letter-spacing:.4px;
+  }
+  .guardian-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  .g-btn{
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    padding:16px 8px; border-radius:16px; cursor:pointer;
+    border: 2px solid var(--panel-border); background: rgba(244,239,230,.04);
+    color: var(--parchment); font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .g-btn small{ font-weight:600; opacity:.65; font-size:11.5px; }
+  .g-btn:hover, .g-btn:focus-visible{ transform: translateY(-3px); outline:none; }
+  .g-btn[data-g="geo"]:hover, .g-btn[data-g="geo"][aria-pressed="true"]{ border-color: var(--geo); background: rgba(143,187,110,.15); }
+  .g-btn[data-g="aura"]:hover, .g-btn[data-g="aura"][aria-pressed="true"]{ border-color: var(--aura); background: rgba(184,196,232,.15); }
+  .g-btn[data-g="pyro"]:hover, .g-btn[data-g="pyro"][aria-pressed="true"]{ border-color: var(--pyro); background: rgba(255,122,69,.15); }
+  .g-btn[data-g="hydro"]:hover, .g-btn[data-g="hydro"][aria-pressed="true"]{ border-color: var(--hydro); background: rgba(63,182,198,.15); }
+  .g-btn-mix{
+    width:100%; margin-top:12px; flex-direction:row; justify-content:center; gap:12px; padding:14px;
+  }
+  .g-btn-mix:hover, .g-btn-mix[aria-pressed="true"]{ border-color: var(--sand); background: rgba(201,143,75,.15); }
+
+  .level-row{ display:flex; gap:10px; margin-top:6px; flex-wrap:wrap; }
+  .level-btn{
+    flex:1; min-width:90px; padding:11px 8px; border-radius:14px; cursor:pointer;
+    border:2px solid var(--panel-border); background: rgba(244,239,230,.04);
+    color: var(--parchment); font-weight:700; font-size:13.5px;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    transition: all .15s ease;
+  }
+  .level-dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+  .level-btn:hover, .level-btn:focus-visible{ border-color: var(--pyro); outline:none; transform: translateY(-2px); }
+  .level-btn[aria-pressed="true"]{ border-color: var(--pyro); background: rgba(255,122,69,.16); }
+
+  /* ---- Game screen ---- */
+  .hud{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .avatar-badge{ position:relative; width:56px; height:56px; }
+  .avatar-badge svg.ring{ position:absolute; inset:0; width:100%; height:100%; transform: rotate(-90deg); }
+  .ring-bg{ fill:none; stroke: rgba(244,239,230,.15); stroke-width:5; }
+  .ring-fg{ fill:none; stroke: var(--accent); stroke-width:5; stroke-linecap:round; transition: stroke-dashoffset .5s ease; }
+  .avatar-badge .g-icon{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:34px; height:34px; }
+
+  .hud .lives{ display:flex; gap:3px; align-items:center; }
+  .heart-icon{ width:19px; height:19px; }
+  .hud .qcount{ color: rgba(244,239,230,.65); font-family:'Quicksand',sans-serif; font-weight:700; font-size:12.5px; }
+
+  .story-box{
+    background: rgba(244,239,230,.05); border-left: 3px solid var(--accent);
+    padding: 14px 16px; border-radius: 10px; margin-bottom:16px;
+    font-size: 14.5px; line-height:1.6;
+  }
+  .question{
+    font-family:'Cinzel', serif; font-weight:700; text-align:center;
+    font-size: clamp(16px, 4.4vw, 20px); margin: 0 0 18px; line-height:1.4;
+  }
+
+  .answers{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  .ans-btn{
+    padding:16px 8px; border-radius:14px; cursor:pointer;
+    border:2px solid var(--panel-border); background: rgba(244,239,230,.05);
+    color: var(--parchment); font-family:'Cinzel',serif; font-weight:700; font-size:22px;
+    transition: transform .12s ease, border-color .12s ease, background .12s ease;
+  }
+  .ans-btn:hover, .ans-btn:focus-visible{ transform: translateY(-2px); border-color: var(--life); outline:none; }
+  .ans-btn.correct{ background: rgba(76,175,125,.3); border-color: var(--life); }
+  .ans-btn.wrong{ background: rgba(255,122,69,.3); border-color: var(--pyro); }
+  .ans-btn:disabled{ cursor:default; }
+
+  .feedback{ min-height:26px; text-align:center; margin-top:12px; font-weight:700; font-size:14.5px; }
+  .feedback.good{ color: var(--life); }
+  .feedback.bad{ color: var(--pyro); }
+
+  /* ---- End screen ---- */
+  .end-card{ text-align:center; }
+  .end-icon-wrap{ display:flex; justify-content:center; margin-bottom:4px; }
+  .end-title{ font-family:'Cinzel',serif; font-weight:700; font-size:24px; margin:8px 0 6px; }
+  .end-stats{ color: rgba(244,239,230,.82); font-weight:600; margin-bottom:18px; font-size:14.5px; line-height:1.6; }
+  .end-buttons{ display:flex; gap:12px; margin-top:8px; }
+  .end-buttons button{
+    flex:1; padding:13px; border-radius:14px; cursor:pointer;
+    font-family:'Cinzel', serif; font-weight:700; font-size:15px;
+  }
+  .btn-again{ background: linear-gradient(90deg, var(--life), var(--hydro)); border:none; color:#1c1420; }
+  .btn-menu{ background: rgba(244,239,230,.08); color: var(--parchment); border:2px solid var(--panel-border); }
+
+  footer{ margin-top:30px; text-align:center; color: rgba(244,239,230,.35); font-size:11.5px; font-weight:700; }
+</style>
+</head>
+<body>
+
+<!-- ============ SVG ICON LIBRARY (hidden, reused via <use>) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+
+  <!-- GEO: rock golem with sprout -->
+  <symbol id="icon-geo" viewBox="0 0 140 140">
+    <ellipse cx="70" cy="118" rx="40" ry="8" fill="#000" opacity="0.15"/>
+    <path d="M70 30 C40 30 22 55 26 82 C29 104 46 118 70 118 C94 118 111 104 114 82 C118 55 100 30 70 30 Z" fill="#7CA35C"/>
+    <path d="M70 30 C40 30 22 55 26 82 C28 96 36 106 48 112 C40 96 42 68 62 50 C78 36 96 34 108 44 C100 34 86 30 70 30 Z" fill="#8FBB6E"/>
+    <path d="M55 40 C60 20 80 18 84 32 C88 22 100 26 98 40 C110 38 112 52 100 56 C88 60 80 46 78 38 C74 48 60 50 55 40 Z" fill="#6FA84A"/>
+    <ellipse cx="80" cy="26" rx="4" ry="10" fill="#4E8A34"/>
+    <ellipse cx="58" cy="76" rx="8" ry="10" fill="#2E2A24"/>
+    <ellipse cx="88" cy="76" rx="8" ry="10" fill="#2E2A24"/>
+    <circle cx="60.5" cy="72" r="2.4" fill="#fff"/>
+    <circle cx="90.5" cy="72" r="2.4" fill="#fff"/>
+    <path d="M58 94 Q73 104 88 94" stroke="#2E2A24" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="42" cy="60" r="5" fill="#6FA84A"/>
+    <circle cx="102" cy="66" r="6" fill="#6FA84A"/>
+  </symbol>
+
+  <!-- AURA: wind/cloud spirit -->
+  <symbol id="icon-aura" viewBox="0 0 140 140">
+    <ellipse cx="70" cy="112" rx="42" ry="7" fill="#000" opacity="0.12"/>
+    <path d="M40 78c-12 0-20-9-20-19s9-18 19-18c2-13 14-22 27-22 12 0 22 8 26 19 11-1 21 8 21 19 0 11-9 20-20 20H40Z" fill="#C7D2F0"/>
+    <path d="M46 82c-10 0-17-7-17-16s8-15 16-15c2-11 12-18 23-18 10 0 18 7 22 16 9-1 18 7 18 16 0 9-7 17-17 17H46Z" fill="#B8C4E8"/>
+    <path d="M28 92 Q40 86 52 92" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>
+    <path d="M84 96 Q96 90 108 96" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>
+    <path d="M20 68 Q10 68 8 60" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>
+    <ellipse cx="58" cy="68" rx="7" ry="9" fill="#3B3B57"/>
+    <ellipse cx="86" cy="68" rx="7" ry="9" fill="#3B3B57"/>
+    <circle cx="60.5" cy="64.5" r="2.2" fill="#fff"/>
+    <circle cx="88.5" cy="64.5" r="2.2" fill="#fff"/>
+    <path d="M58 84 Q72 92 86 84" stroke="#3B3B57" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- PYRO: flame phoenix -->
+  <symbol id="icon-pyro" viewBox="0 0 140 140">
+    <ellipse cx="70" cy="120" rx="38" ry="7" fill="#000" opacity="0.15"/>
+    <path d="M70 16 C48 44 34 62 40 84 C44 100 56 112 70 116 C84 112 96 100 100 84 C106 62 92 44 70 16 Z" fill="#FF7A45"/>
+    <path d="M70 34 C56 54 48 66 52 82 C55 94 62 102 70 106 C78 102 85 94 88 82 C92 66 84 54 70 34 Z" fill="#FFB443"/>
+    <path d="M40 84 C30 78 18 80 14 92 C22 90 30 90 38 96 Z" fill="#FF7A45"/>
+    <path d="M100 84 C110 78 122 80 126 92 C118 90 110 90 102 96 Z" fill="#FF7A45"/>
+    <ellipse cx="60" cy="80" rx="6.5" ry="8" fill="#5C1F0E"/>
+    <ellipse cx="80" cy="80" rx="6.5" ry="8" fill="#5C1F0E"/>
+    <circle cx="62" cy="76.5" r="2" fill="#fff"/>
+    <circle cx="82" cy="76.5" r="2" fill="#fff"/>
+    <path d="M60 94 Q70 100 80 94" stroke="#5C1F0E" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- HYDRO: water droplet creature -->
+  <symbol id="icon-hydro" viewBox="0 0 140 140">
+    <ellipse cx="70" cy="120" rx="36" ry="7" fill="#000" opacity="0.15"/>
+    <path d="M70 18 C48 52 32 74 32 92 C32 112 49 124 70 124 C91 124 108 112 108 92 C108 74 92 52 70 18 Z" fill="#3FB6C6"/>
+    <path d="M70 34 C56 58 46 74 46 88 C46 102 56 110 70 110 C84 110 94 102 94 88 C94 74 84 58 70 34 Z" fill="#63C9D6"/>
+    <path d="M50 96 Q60 102 70 96 Q80 102 90 96" stroke="#1F7C89" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.5"/>
+    <ellipse cx="58" cy="86" rx="6.5" ry="8" fill="#0F4C55"/>
+    <ellipse cx="82" cy="86" rx="6.5" ry="8" fill="#0F4C55"/>
+    <circle cx="60" cy="82.5" r="2" fill="#fff"/>
+    <circle cx="84" cy="82.5" r="2" fill="#fff"/>
+    <path d="M58 100 Q70 108 82 100" stroke="#0F4C55" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="56" cy="46" rx="6" ry="9" fill="#ffffff" opacity="0.4"/>
+  </symbol>
+
+  <!-- MIX: convergence of all four -->
+  <symbol id="icon-mix" viewBox="0 0 140 140">
+    <circle cx="70" cy="70" r="10" fill="#F4EFE6"/>
+    <path d="M70 70 L70 26" stroke="#8FBB6E" stroke-width="10" stroke-linecap="round"/>
+    <path d="M70 70 L114 70" stroke="#FF7A45" stroke-width="10" stroke-linecap="round"/>
+    <path d="M70 70 L70 114" stroke="#3FB6C6" stroke-width="10" stroke-linecap="round"/>
+    <path d="M70 70 L26 70" stroke="#B8C4E8" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="70" cy="26" r="12" fill="#8FBB6E"/>
+    <circle cx="114" cy="70" r="12" fill="#FF7A45"/>
+    <circle cx="70" cy="114" r="12" fill="#3FB6C6"/>
+    <circle cx="26" cy="70" r="12" fill="#B8C4E8"/>
+  </symbol>
+
+  <!-- HEART for lives -->
+  <symbol id="icon-heart" viewBox="0 0 24 24">
+    <path d="M12 20.5C12 20.5 3 14.8 3 8.9C3 5.9 5.4 3.5 8.3 3.5C10 3.5 11.3 4.3 12 5.5C12.7 4.3 14 3.5 15.7 3.5C18.6 3.5 21 5.9 21 8.9C21 14.8 12 20.5 12 20.5Z"/>
+  </symbol>
+
+  <!-- Desert scene for orb (before restoration) -->
+  <symbol id="scene-desert" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="url(#skyDesert)"/>
+    <circle cx="76" cy="26" r="12" fill="#F4C36B"/>
+    <path d="M0 68 Q25 58 50 68 T100 66 V100 H0 Z" fill="#C98F4B"/>
+    <path d="M0 80 Q30 72 55 80 T100 78 V100 H0 Z" fill="#B27A3D"/>
+    <path d="M22 82 C20 70 26 70 26 82 M22 76 C18 74 15 76 16 80 M26 76 C30 74 33 76 32 80" stroke="#5C7A3E" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M70 88 C68 78 74 78 74 88 M70 83 C67 81 64 83 65 86" stroke="#5C7A3E" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Jungle scene for orb (after restoration), crossfades in -->
+  <symbol id="scene-jungle" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="url(#skyJungle)"/>
+    <circle cx="26" cy="24" r="10" fill="#FFE9A8"/>
+    <path d="M0 60 Q25 48 50 60 T100 58 V100 H0 Z" fill="#4CAF7D"/>
+    <path d="M0 76 Q30 66 55 76 T100 74 V100 H0 Z" fill="#3B8F63"/>
+    <ellipse cx="30" cy="54" rx="10" ry="14" fill="#3B8F63"/>
+    <rect x="27" y="64" width="6" height="14" fill="#6B4A2E"/>
+    <ellipse cx="72" cy="48" rx="12" ry="16" fill="#4CAF7D"/>
+    <rect x="68" y="60" width="7" height="18" fill="#6B4A2E"/>
+    <path d="M40 90 Q50 84 60 90" stroke="#BFE9E0" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>
+  </symbol>
+
+  <linearGradient id="skyDesert" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8A6A4A"/>
+    <stop offset="1" stop-color="#4B3623"/>
+  </linearGradient>
+  <linearGradient id="skyJungle" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6FD3A8"/>
+    <stop offset="1" stop-color="#1E6B4E"/>
+  </linearGradient>
+
+</defs>
+</svg>
+<!-- ============ END ICON LIBRARY ============ -->
+
+<div class="wrap">
+  <h1 class="title"><svg viewBox="0 0 100 100"><use href="#scene-jungle"/></svg>Eco-Guardianes de Numeria</h1>
+  <p class="subtitle">El planeta Numeria se está secando. Solo el poder de los números puede devolverle la vida.</p>
+
+  <div class="orb-wrap">
+    <div class="orb">
+      <svg class="scene-desert-svg" viewBox="0 0 100 100"><use href="#scene-desert"/></svg>
+      <svg class="scene-jungle-svg" viewBox="0 0 100 100"><use href="#scene-jungle"/></svg>
+    </div>
+    <div class="orb-label" id="orbLabel">Numeria está en peligro</div>
+  </div>
+
+  <!-- INTRO -->
+  <section id="introScreen" class="card">
+    <p class="story">
+      Hace mucho tiempo, Numeria era un planeta lleno de vida. Pero la energía numérica que lo sostenía se apagó,
+      y el desierto lo cubrió todo. Cuatro guardianes elementales despertaron para restaurarlo, cada uno con un
+      poder distinto: <strong>Geo</strong> acumula, <strong>Aura</strong> purifica, <strong>Pyro</strong> multiplica
+      y <strong>Hydro</strong> reparte con justicia.
+    </p>
+    <p class="story">
+      Elige a tu guardián, resuelve sus acertijos y observa cómo Numeria reverdece con cada respuesta correcta.
+    </p>
+    <div class="name-field">
+      <label for="playerNameInput">¿Cómo te llamas, guardián?</label>
+      <input type="text" id="playerNameInput" maxlength="18" placeholder="Escribe tu nombre">
+      <div class="hint">Tu puntaje se guardará en la lista compartida que ven todos los que jueguen este enlace.</div>
+    </div>
+    <button class="cta-btn" id="introContinueBtn" disabled>Comenzar la aventura ⟶</button>
+  </section>
+
+  <!-- MENU (guardian + level) -->
+  <section id="menuScreen" class="card hidden">
+    <div class="section-label">Elige a tu guardián</div>
+    <div class="guardian-grid" id="guardianGrid">
+      <button class="g-btn" data-g="geo" aria-pressed="false">
+        <svg class="g-icon"><use href="#icon-geo"/></svg> Geo <small>Suma · Tierra</small>
+      </button>
+      <button class="g-btn" data-g="aura" aria-pressed="false">
+        <svg class="g-icon"><use href="#icon-aura"/></svg> Aura <small>Resta · Aire</small>
+      </button>
+      <button class="g-btn" data-g="pyro" aria-pressed="false">
+        <svg class="g-icon"><use href="#icon-pyro"/></svg> Pyro <small>Multiplicación · Fuego</small>
+      </button>
+      <button class="g-btn" data-g="hydro" aria-pressed="false">
+        <svg class="g-icon"><use href="#icon-hydro"/></svg> Hydro <small>División · Agua</small>
+      </button>
+    </div>
+    <button class="g-btn g-btn-mix" data-g="mix" aria-pressed="false">
+      <svg class="g-icon"><use href="#icon-mix"/></svg> Convergencia final (los cuatro poderes juntos)
+    </button>
+
+    <div class="section-label">Nivel del desafío</div>
+    <div class="level-row" id="levelRow">
+      <button class="level-btn" data-lvl="facil" aria-pressed="false"><span class="level-dot" style="background:#4CAF7D"></span>Aprendiz</button>
+      <button class="level-btn" data-lvl="medio" aria-pressed="false"><span class="level-dot" style="background:#F4C36B"></span>Guardián</button>
+      <button class="level-btn" data-lvl="dificil" aria-pressed="false"><span class="level-dot" style="background:#FF7A45"></span>Maestro</button>
+    </div>
+
+    <button class="cta-btn" id="startBtn" disabled>Invocar al guardián</button>
+  </section>
+
+  <!-- GAME -->
+  <section id="gameScreen" class="card hidden">
+    <div class="hud">
+      <div class="avatar-badge">
+        <svg class="ring" viewBox="0 0 60 60">
+          <circle class="ring-bg" cx="30" cy="30" r="26"/>
+          <circle class="ring-fg" id="ringFg" cx="30" cy="30" r="26" stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
+        </svg>
+        <svg class="g-icon" id="avatarIcon"><use href="#icon-geo"/></svg>
+      </div>
+      <span class="qcount" id="qCount">Reto 1 / 10</span>
+      <span class="lives" id="livesDisplay"></span>
+    </div>
+    <div class="story-box" id="storyBox">Numeria observa expectante...</div>
+    <div class="question" id="question">¿Cuánto es 2 + 2?</div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+  </section>
+
+  <!-- END -->
+  <section id="endScreen" class="card hidden">
+    <div class="end-card">
+      <div class="end-icon-wrap"><svg class="g-icon-xl" id="endIcon"><use href="#icon-geo"/></svg></div>
+      <div class="end-title" id="endTitle">¡Numeria ha reverdecido!</div>
+      <div class="end-stats" id="endStats">Resolviste 8 de 10 retos</div>
+      <div class="end-buttons">
+        <button class="btn-again" id="playAgainBtn">Jugar de nuevo</button>
+        <button class="btn-menu" id="backMenuBtn">Elegir otro guardián</button>
+      </div>
+      <div class="leaderboard">
+        <div class="leaderboard-title">🏆 Salón de la Fama de Numeria</div>
+        <div id="leaderboardList"><div class="lb-empty">Cargando...</div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Numeria te espera, guardián de los números</footer>
+</div>
+
+<script>
+(function(){
+  const introScreen = document.getElementById('introScreen');
+  const menuScreen = document.getElementById('menuScreen');
+  const gameScreen = document.getElementById('gameScreen');
+  const endScreen = document.getElementById('endScreen');
+  const orbLabel = document.getElementById('orbLabel');
+  const jungleSvg = document.querySelector('.scene-jungle-svg');
+  const avatarIcon = document.getElementById('avatarIcon');
+  const endIcon = document.getElementById('endIcon');
+  const ringFg = document.getElementById('ringFg');
+  const RING_CIRC = 163.4;
+
+  const ICON = { geo:'#icon-geo', aura:'#icon-aura', pyro:'#icon-pyro', hydro:'#icon-hydro', mix:'#icon-mix' };
+  const COLORVAR = { geo:'--geo', aura:'--aura', pyro:'--pyro', hydro:'--hydro', mix:'--sand' };
+
+  let selectedG = null, selectedLvl = null;
+  let questionIndex = 0, totalQuestions = 10, starsEarned = 0, lives = 3;
+  let currentProblem = null;
+  let playerName = '';
+  let lastEntryId = null;
+
+  const playerNameInput = document.getElementById('playerNameInput');
+  playerNameInput.addEventListener('input', ()=>{
+    document.getElementById('introContinueBtn').disabled = playerNameInput.value.trim().length === 0;
+  });
+
+  document.getElementById('introContinueBtn').addEventListener('click', ()=>{
+    playerName = playerNameInput.value.trim().slice(0,18) || 'Guardián misterioso';
+    introScreen.classList.add('hidden');
+    menuScreen.classList.remove('hidden');
+  });
+
+  const gButtons = document.querySelectorAll('.g-btn');
+  gButtons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      gButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
+      btn.setAttribute('aria-pressed','true');
+      selectedG = btn.dataset.g;
+      document.documentElement.style.setProperty('--accent', `var(${COLORVAR[selectedG]})`);
+      checkReady();
+    });
+  });
+  const levelButtons = document.querySelectorAll('.level-btn');
+  levelButtons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      levelButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
+      btn.setAttribute('aria-pressed','true');
+      selectedLvl = btn.dataset.lvl;
+      checkReady();
+    });
+  });
+  function checkReady(){ document.getElementById('startBtn').disabled = !(selectedG && selectedLvl); }
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('playAgainBtn').addEventListener('click', startGame);
+  document.getElementById('backMenuBtn').addEventListener('click', ()=>{
+    endScreen.classList.add('hidden');
+    menuScreen.classList.remove('hidden');
+  });
+
+  function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+  function pick(arr){ return arr[randInt(0,arr.length-1)]; }
+
+  function ranges(lvl, kind){
+    const R = {
+      suma:   { facil:[3,12], medio:[8,35], dificil:[15,60] },
+      resta:  { facil:[5,15], medio:[10,40], dificil:[20,70] },
+      mult:   { facil:[2,6],  medio:[3,9],   dificil:[4,12] },
+      div:    { facil:[2,6],  medio:[3,10],  dificil:[4,12] }
+    };
+    return R[kind][lvl];
+  }
+
+  const TIER = { facil:0, medio:1, dificil:2 };
+
+  const TEMPLATES = {
+    geo: [
+      { tier:0, build:(lvl)=>{
+          const [lo,hi]=ranges(lvl,'suma'); const a=randInt(lo,hi), b=randInt(lo,hi);
+          return { story:`Geo despierta entre rocas cubiertas de musgo. Necesita cristales de tierra para hacer crecer el primer árbol.`,
+                   q:`Geo encontró ${a} cristales por la mañana y ${b} más por la tarde. ¿Cuántos cristales reunió en total?`, answer:a+b }; } },
+      { tier:0, build:(lvl)=>{
+          const [lo,hi]=ranges(lvl,'suma'); const a=randInt(lo,hi), b=randInt(lo,hi);
+          return { story:`Una lluvia mágica cae sobre el bosque de Geo.`,
+                   q:`El bosque tenía ${a} árboles sanos y brotaron ${b} árboles nuevos. ¿Cuántos árboles hay ahora?`, answer:a+b }; } },
+      { tier:2, build:(lvl)=>{
+          const [lo,hi]=ranges(lvl,'suma'); const a=randInt(lo,hi), b=randInt(lo,hi), c=randInt(lo,hi);
+          return { story:`Geo trabaja tres días seguidos reuniendo energía para el gran árbol de Numeria.`,
+                   q:`Geo reunió ${a} cristales el lunes, ${b} el martes y ${c} el miércoles. ¿Cuántos cristales tiene en total?`, answer:a+b+c }; } }
+    ],
+    aura: [
+      { tier:0, build:(lvl)=>{
+          const [lo,hi]=ranges(lvl,'resta'); let a=randInt(lo,hi), b=randInt(lo,hi); if(b>a)[a,b]=[b,a];
+          return { story:`El cielo de Numeria está cubierto de humo espeso. Aura respira hondo y comienza a purificarlo.`,
+                   q:`El aire tiene ${a} partículas de contaminación. Aura purifica ${b} de ellas. ¿Cuántas partículas quedan?`, answer:a-b }; } },
+      { tier:0, build:(lvl)=>{
+          const [lo,hi]=ranges(lvl,'resta'); let a=randInt(lo,hi), b=randInt(lo,hi); if(b>a)[a,b]=[b,a];
+          return { story:`Aura vuela siguiendo el rastro del smog cuando una tormenta la obliga a retroceder.`,
+                   q:`Aura voló ${a} kilómetros buscando el origen del smog, pero retrocedió ${b} kilómetros. ¿A qué distancia de su punto de partida está ahora?`, answer:a-b }; } },
+      { tier:2, build:(lvl)=>{
+          const [lo,hi]=ranges(lvl,'resta');
+          let a = randInt(lo+10,hi+10); let b = randInt(lo, Math.floor(a*0.4)); let c = randInt(lo, a-b-1 > lo ? a-b-1 : lo+1);
+          if(a-b-c < 0){ a = b+c+randInt(1,5); }
+          return { story:`Nubes grises cubren el cielo. Aura las despeja poco a poco durante el día.`,
+                   q:`Había ${a} nubes grises. Aura despejó ${b} en la mañana y ${c} más en la tarde. ¿Cuántas nubes grises quedan?`, answer:a-b-c }; } }
+    ],
+    pyro: [
+      { tier:0, build:(lvl)=>{
+          const [lo,hi]=ranges(lvl,'mult'); const a=randInt(lo,hi), b=randInt(lo,hi);
+          return { story:`Pyro enciende sus cristales de lava, cada uno listo para liberar energía.`,
+                   q:`Cada cristal genera ${a} chispas de energía. Pyro activa ${b} cristales. ¿Cuántas chispas produce en total?`, answer:a*b }; } },
+      { tier:0, build:(lvl)=>{
+          const [lo,hi]=ranges(lvl,'mult'); const a=randInt(lo,hi), b=randInt(lo,hi);
+          return { story:`El fénix Pyro extiende sus alas de fuego sobre el volcán dormido de Numeria.`,
+                   q:`Cada llama produce ${a} destellos, y hay ${b} llamas ardiendo. ¿Cuántos destellos hay en total?`, answer:a*b }; } },
+      { tier:2, build:(lvl)=>{
+          const [lo,hi]=ranges(lvl,'mult'); const a=randInt(lo,hi), b=randInt(lo,hi), c=randInt(2,4);
+          return { story:`Pyro repite su ritual de encendido varias veces para reactivar el núcleo del planeta.`,
+                   q:`Cada cristal genera ${a} chispas. Pyro activa ${b} cristales cada hora, durante ${c} horas. ¿Cuántas chispas produce en total?`, answer:a*b*c }; } }
+    ],
+    hydro: [
+      { tier:0, build:(lvl)=>{
+          const [lo,hi]=ranges(lvl,'div'); const n=randInt(lo,hi); const k=randInt(lo,hi); const total=n*k;
+          return { story:`Hydro reúne el agua sagrada del último manantial de Numeria.`,
+                   q:`Hydro tiene ${total} litros de agua sagrada para repartir en partes iguales entre ${n} oasis. ¿Cuántos litros le toca a cada oasis?`, answer:k }; } },
+      { tier:0, build:(lvl)=>{
+          const [lo,hi]=ranges(lvl,'div'); const a=randInt(lo,hi); const k=randInt(lo,hi); const total=a*k;
+          return { story:`Cada zona reseca de Numeria necesita una cantidad exacta de agua para revivir.`,
+                   q:`Cada zona necesita ${a} litros de agua para revivir. Si Hydro tiene ${total} litros, ¿para cuántas zonas le alcanza?`, answer:k }; } },
+      { tier:2, build:(lvl)=>{
+          const x = randInt(4,14); const total = x*5;
+          return { story:`El Oasis de la Simetría exige un reparto perfecto entre los cuatro guardianes.`,
+                   q:`Hay ${total} litros de agua sagrada. Geo, Pyro y Aura se llevan la misma cantidad cada uno, e Hydro se queda con el doble que cualquiera de ellos. ¿Cuántos litros recibe cada uno de los tres guardianes iguales?`, answer:x }; } }
+    ]
+  };
+
+  function generateProblem(g, lvl){
+    const realG = g === 'mix' ? pick(['geo','aura','pyro','hydro']) : g;
+    const maxTier = TIER[lvl];
+    const pool = TEMPLATES[realG].filter(t => t.tier <= maxTier);
+    const tmpl = pick(pool);
+    const result = tmpl.build(lvl);
+
+    const options = new Set([result.answer]);
+    let guard = 0;
+    while(options.size < 4 && guard < 30){
+      guard++;
+      const delta = randInt(-6,6) || 1;
+      let candidate = result.answer + delta;
+      if(candidate < 0) candidate = result.answer + Math.abs(delta) + 1;
+      options.add(candidate);
+    }
+    return { ...result, g: realG, options: Array.from(options).sort(()=>Math.random()-0.5) };
+  }
+
+  function heartsHTML(n){
+    let html = '';
+    for(let i=0;i<3;i++){
+      html += `<svg class="heart-icon"><use href="#icon-heart" fill="${i<n ? 'var(--pyro)' : 'rgba(244,239,230,.2)'}"/></svg>`;
+    }
+    return html;
+  }
+
+  async function saveScore(pct){
+    const entry = {
+      id: `${Date.now()}_${Math.random().toString(36).slice(2,8)}`,
+      name: playerName,
+      guardian: selectedG,
+      level: selectedLvl,
+      stars: starsEarned,
+      total: totalQuestions,
+      pct: Math.round(pct*100),
+      date: new Date().toISOString()
+    };
+    lastEntryId = entry.id;
+    try{
+      let list = [];
+      try{
+        const existing = await window.storage.get('leaderboard', true);
+        if(existing && existing.value){ list = JSON.parse(existing.value); }
+      }catch(e){ list = []; }
+      list.push(entry);
+      list.sort((a,b)=> b.pct - a.pct || b.stars - a.stars || new Date(a.date)-new Date(b.date));
+      list = list.slice(0, 30);
+      await window.storage.set('leaderboard', JSON.stringify(list), true);
+      return list;
+    }catch(e){
+      console.error('No se pudo guardar el puntaje', e);
+      return null;
+    }
+  }
+
+  function renderLeaderboard(list){
+    const box = document.getElementById('leaderboardList');
+    if(!list || list.length === 0){
+      box.innerHTML = '<div class="lb-empty">Sé el primero en aparecer aquí.</div>';
+      return;
+    }
+    const top = list.slice(0,10);
+    box.innerHTML = top.map((e,i)=>{
+      const mine = e.id === lastEntryId ? ' me' : '';
+      return `<div class="lb-row${mine}">
+        <span class="lb-rank">${i+1}</span>
+        <svg class="lb-icon"><use href="${ICON[e.guardian] || ICON.geo}"/></svg>
+        <span class="lb-name">${escapeHtml(e.name)}</span>
+        <span class="lb-score">${e.stars}/${e.total}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function startGame(){
+    questionIndex = 0; starsEarned = 0; lives = 3;
+    menuScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+    document.documentElement.style.setProperty('--accent', `var(${COLORVAR[selectedG]})`);
+    avatarIcon.querySelector('use').setAttribute('href', ICON[selectedG]);
+    updateOrb();
+    nextQuestion();
+  }
+
+  function updateOrb(){
+    const pct = questionIndex/totalQuestions;
+    jungleSvg.style.opacity = pct;
+    if(pct < 0.25) orbLabel.textContent = 'Numeria está en peligro';
+    else if(pct < 0.6) orbLabel.textContent = 'Numeria comienza a despertar';
+    else if(pct < 0.9) orbLabel.textContent = 'La vida regresa a Numeria';
+    else orbLabel.textContent = '¡Numeria vuelve a florecer!';
+  }
+
+  function updateHud(){
+    const pct = starsEarned/totalQuestions;
+    ringFg.style.strokeDashoffset = RING_CIRC * (1 - pct);
+    document.getElementById('qCount').textContent = `Reto ${Math.min(questionIndex+1,totalQuestions)} / ${totalQuestions}`;
+    document.getElementById('livesDisplay').innerHTML = heartsHTML(lives);
+    updateOrb();
+  }
+
+  function nextQuestion(){
+    if(questionIndex >= totalQuestions || lives <= 0){ endGame(); return; }
+    currentProblem = generateProblem(selectedG, selectedLvl);
+    document.getElementById('storyBox').textContent = currentProblem.story;
+    document.getElementById('question').textContent = currentProblem.q;
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = 'feedback';
+    updateHud();
+
+    const answersDiv = document.getElementById('answers');
+    answersDiv.innerHTML = '';
+    currentProblem.options.forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.className = 'ans-btn';
+      btn.textContent = opt;
+      btn.addEventListener('click', ()=>handleAnswer(btn, opt));
+      answersDiv.appendChild(btn);
+    });
+  }
+
+  function handleAnswer(btn, chosen){
+    document.querySelectorAll('.ans-btn').forEach(b=>b.disabled = true);
+    const feedback = document.getElementById('feedback');
+    const correct = chosen === currentProblem.answer;
+
+    if(correct){
+      btn.classList.add('correct');
+      starsEarned++;
+      feedback.textContent = ['¡La energía numérica fluye!','¡Numeria lo siente!','¡Excelente cálculo!','¡El guardián se fortalece!'][randInt(0,3)];
+      feedback.classList.add('good');
+    } else {
+      btn.classList.add('wrong');
+      lives--;
+      feedback.textContent = `Casi... la respuesta correcta era ${currentProblem.answer}`;
+      feedback.classList.add('bad');
+      document.querySelectorAll('.ans-btn').forEach(b=>{ if(parseInt(b.textContent)===currentProblem.answer) b.classList.add('correct'); });
+    }
+    questionIndex++;
+    updateHud();
+    setTimeout(nextQuestion, 1200);
+  }
+
+  async function endGame(){
+    gameScreen.classList.add('hidden');
+    endScreen.classList.remove('hidden');
+    const pct = starsEarned/totalQuestions;
+    const title = document.getElementById('endTitle');
+    endIcon.querySelector('use').setAttribute('href', ICON[selectedG]);
+
+    if(lives<=0) title.textContent = 'Numeria necesita otro intento...';
+    else if(pct >= 0.8) title.textContent = '¡Numeria ha reverdecido por completo!';
+    else if(pct >= 0.5) title.textContent = '¡La vida regresa a Numeria!';
+    else title.textContent = 'Un pequeño brote ha nacido...';
+
+    document.getElementById('endStats').innerHTML =
+      `${escapeHtml(playerName)} resolvió ${starsEarned} de ${totalQuestions} retos y llevó a Numeria a ${Math.round(pct*100)}% de vida.`;
+
+    document.getElementById('leaderboardList').innerHTML = '<div class="lb-empty">Guardando puntaje...</div>';
+    const list = await saveScore(pct);
+    renderLeaderboard(list);
+  }
+})();
+</script>
+</body>
+</html>
